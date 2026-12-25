@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: http: data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>1905电影网</title>
+  <link rel="stylesheet" href="../kit/ui/kit.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body class="kit">
+  <header class="kit-header">
+    <div class="kit-brand">
+      <img src="../icon.png" alt="">
+      <h1 data-kit-text="title">1905电影网</h1>
+      <span class="kit-muted" data-kit-text="version"></span>
+    </div>
+    <nav class="kit-tabs">
+      <button class="kit-tab active" data-view="parse">解析下载</button>
+      <button class="kit-tab" data-view="jobs">下载管理 <span class="kit-count kit-hidden" id="job-count"></span></button>
+      <button class="kit-tab" data-view="history">历史</button>
+      <button class="kit-tab" data-view="settings">设置</button>
+    </nav>
+    <div class="kit-header-actions account-box">
+      <span class="kit-muted kit-ellipsis" id="account-text" title="登录后可以下载 VIP 剧集">未登录 1905 账号</span>
+      <button class="kit-btn sm primary" id="btn-login">登录</button>
+      <button class="kit-btn sm ghost kit-hidden" id="btn-logout">退出登录</button>
+      <button class="kit-btn sm ghost" data-kit="open-dir">下载目录</button>
+    </div>
+  </header>
+
+  <main class="kit-main">
+    <!-- 解析 -->
+    <section class="kit-view active" id="view-parse">
+      <div class="kit-card">
+        <div class="kit-card-body">
+          <div class="kit-row nowrap">
+            <input id="url" class="kit-input kit-grow" placeholder="粘贴 1905 播放页链接，回车即可解析">
+            <button class="kit-btn primary" id="btn-parse">解析</button>
+            <button class="kit-btn" id="btn-site" title="在软件里打开 1905 官网，顶部有地址栏">官网浏览</button>
+          </div>
+          <div class="kit-hint">
+            支持 www.1905.com/vod/play/…、mdb/film/…、vip.1905.com/play/…。VIP 剧集先点右上角「登录」，用 VIP 账号登录后就能下载会员集。
+            想自己找片就点「官网浏览」：窗口顶部有地址栏，可以输入任意网址跳转；在那里登录后，下载用的是同一份 Cookie。
+          </div>
+        </div>
+      </div>
+
+      <div id="parse-alert"></div>
+
+      <div id="result" class="kit-hidden">
+        <div class="kit-card">
+          <div class="kit-card-body media-head">
+            <div class="cover" id="cover-box"><span class="cover-empty">🎬</span></div>
+            <div class="media-info">
+              <div class="kit-row nowrap media-title-row">
+                <h2 id="r-title">—</h2>
+                <span class="kit-badge" id="r-type">电影</span>
+                <span class="kit-badge warn kit-hidden" id="r-vip">VIP</span>
+                <span class="kit-muted" id="r-year"></span>
+              </div>
+              <div class="kit-muted kit-ellipsis" id="r-sub"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kit-card" id="ep-card">
+          <div class="kit-card-header">
+            <span class="kit-section-title">剧集</span>
+            <span class="kit-muted" id="ep-count"></span>
+            <span class="kit-spacer"></span>
+            <button class="kit-btn sm ghost" id="btn-all">全选</button>
+            <button class="kit-btn sm ghost" id="btn-none">全不选</button>
+            <button class="kit-btn sm ghost" id="btn-free">只选免费集</button>
+          </div>
+          <div class="kit-card-body">
+            <div id="ep-grid" class="ep-grid"></div>
+          </div>
+        </div>
+
+        <div class="kit-card">
+          <div class="kit-card-body">
+            <div class="kit-row nowrap">
+              <span class="kit-section-title">清晰度</span>
+              <div id="quality-chips" class="chips"></div>
+              <span class="kit-spinner kit-hidden" id="q-spin"></span>
+              <span class="kit-spacer"></span>
+              <button class="kit-btn primary" id="btn-download" disabled>下载</button>
+            </div>
+            <div class="kit-hint" id="q-hint">选好集数后会自动读取这一集的清晰度。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 下载管理 -->
+    <section class="kit-view" id="view-jobs">
+      <div class="kit-card">
+        <div class="kit-card-header">
+          <span class="kit-section-title">下载任务</span>
+          <span class="kit-spacer"></span>
+          <button class="kit-btn sm ghost" id="btn-clear-jobs">清空已完成</button>
+        </div>
+        <div class="kit-card-body">
+          <div id="jobs"></div>
+        </div>
+      </div>
+      <div class="kit-hint">
+        下载中的任务可以取消，失败的可以重试。保存位置在「设置」里能改，下载完成的文件可以直接打开所在文件夹。
+      </div>
+    </section>
+
+    <!-- 历史 -->
+    <section class="kit-view" id="view-history">
+      <div id="history"></div>
+    </section>
+
+    <!-- 设置 -->
+    <section class="kit-view" id="view-settings">
+      <div class="kit-card">
+        <div class="kit-card-body settings-body">
+          <label class="kit-check">
+            <input type="checkbox" data-setting="mp4">
+            有 FFmpeg 时把下载结果转成 MP4（没装就保留 .ts，播放器也能放）
+          </label>
+
+          <div class="kit-field">
+            <span class="kit-section-title">保存目录</span>
+            <div class="kit-row nowrap">
+              <span class="kit-muted kit-ellipsis kit-grow" data-kit-text="download-dir"></span>
+              <button class="kit-btn sm" data-pick-dir="downloadDir">更改</button>
+            </div>
+          </div>
+
+          <div class="kit-divider"></div>
+          <div class="kit-section-title">组件</div>
+          <div id="tools"></div>
+          <div class="kit-hint">FFmpeg 是可选的，只负责把 .ts 转成 MP4；不装也能正常下载播放。</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../kit/ui/kit.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

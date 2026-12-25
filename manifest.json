@@ -1,0 +1,12 @@
+{
+  "id": "com.111330.1905",
+  "name": "1905电影网",
+  "version": "1.1.1",
+  "description": "1905电影网视频解析下载：电影和剧集可选集数、选清晰度，带官网浏览窗口，登录后可下 VIP 会员内容",
+  "author": "111330",
+  "icon": "icon.png",
+  "standalone": true,
+  "main": "main.js",
+  "minAppVersion": "2.13.0",
+  "permissions": []
+}
